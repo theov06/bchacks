@@ -50,7 +50,7 @@ export const schedule: ScheduleDay[] = [
       { time: 'All day', title: 'Build day' },
       { time: 'All day', title: 'Snack drops' },
       { time: '10:00 am', title: 'Breakfast' },
-      { time: '6:00 pm', title: 'Dinner' },
+      { time: '5:30 pm', title: 'Dinner' },
     ],
   },
   {
