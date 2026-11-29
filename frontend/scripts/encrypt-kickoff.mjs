@@ -1,8 +1,8 @@
 /**
  * Encrypts the kick-off deck for /kickoff.
  *
- * Reads the plain deck from kickoff-src/ (git-ignored: deck.html + img/), inlines every
- * /kickoff/img/… file as a data URI, and writes one encrypted file to
+ * Reads the plain deck from kickoff-src/ (git-ignored: deck.html + img/ + video/), inlines every
+ * /kickoff/img/… and /kickoff/video/… file as a data URI, and writes one encrypted file to
  * public/kickoff/deck.enc. Only that encrypted file is committed and published;
  * the page at /kickoff asks for the password and decrypts it in the browser.
  *
@@ -37,12 +37,12 @@ if (!fs.existsSync(path.join(SRC, 'deck.html'))) {
   process.exit(1);
 }
 
-const MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
+const MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp4': 'video/mp4' };
 
 let html = fs.readFileSync(path.join(SRC, 'deck.html'), 'utf8');
-const used = new Set(html.match(/\/kickoff\/img\/[\w.-]+/g) ?? []);
+const used = new Set(html.match(/\/kickoff\/(?:img|video)\/[\w.-]+/g) ?? []);
 for (const ref of used) {
-  const file = path.join(SRC, 'img', path.basename(ref));
+  const file = path.join(SRC, ref.split('/')[2], path.basename(ref));
   if (!fs.existsSync(file)) {
     console.error(`Deck references ${ref}, but ${file} does not exist.`);
     process.exit(1);
@@ -50,8 +50,8 @@ for (const ref of used) {
   const uri = `data:${MIME[path.extname(file).toLowerCase()]};base64,${fs.readFileSync(file).toString('base64')}`;
   html = html.split(ref).join(uri);
 }
-if (/\/kickoff\/img\//.test(html)) {
-  console.error('Some /kickoff/img/ paths were not inlined (built dynamically?). Make them literal in deck.html.');
+if (/\/kickoff\/(?:img|video)\//.test(html)) {
+  console.error('Some /kickoff/img/ or /kickoff/video/ paths were not inlined (built dynamically?). Make them literal in deck.html.');
   process.exit(1);
 }
 
